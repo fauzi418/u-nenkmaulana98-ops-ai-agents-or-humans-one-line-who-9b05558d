@@ -45,9 +45,11 @@ def main():
         raise SystemExit("invalid entry: " + "; ".join(problems))
     out_dir = os.environ.get("OUTPUT_DIR", "/output")
     os.makedirs(out_dir, exist_ok=True)
-    # The grader reads outputs as another user, so the folder and the
-    # file must be readable by everyone, not just by this process.
-    os.chmod(out_dir, 0o755)
+    # NOTE: never chmod out_dir itself — in the grader /output is a
+    # mount point owned by root, and chmod on it fails with EPERM
+    # (that killed the first submission's run with exit 1). The
+    # grader reads outputs as another user, so only the file we
+    # leave behind needs a world-readable mode (0644 below).
     path = os.path.join(out_dir, "entry.txt")
     with open(path, "w", encoding="utf-8") as f:
         f.write(LINE)
